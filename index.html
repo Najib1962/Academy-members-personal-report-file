@@ -1,0 +1,1536 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academy Athlete File</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+:root{
+  --ink:#16323F; --ink2:#3E555F; --mute:#7C8A91;
+  --surface:#EEF3F4; --card:#FFFFFF; --line:#CFDADE; --line2:#E4EBED;
+  --teal:#0E5A63; --alert:#A32A22; --amber:#C2703A; --green:#3F6B4A; --violet:#5B4A87;
+  --ok:#2E7D5B;
+  --r:3px;
+  --disp:'Archivo',system-ui,sans-serif;
+  --body:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--surface); color:var(--ink);
+  font-family:var(--body); font-size:14px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- chrome ---------- */
+.top{
+  display:flex;align-items:center;gap:14px;
+  padding:10px 18px;background:var(--ink);color:#fff;
+  position:sticky;top:0;z-index:60;flex-wrap:wrap;
+}
+.brand{font-family:var(--disp);font-weight:800;letter-spacing:.08em;font-size:13px;text-transform:uppercase}
+.brand em{font-style:normal;opacity:.55;font-weight:500}
+.top .spacer{flex:1}
+.acadname{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  color:#fff;padding:5px 9px;border-radius:var(--r);width:190px;font-size:12.5px;
+}
+.acadname::placeholder{color:rgba(255,255,255,.45)}
+.tbtn{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;
+  padding:5px 11px;border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:500;
+}
+.tbtn:hover{background:rgba(255,255,255,.2)}
+.langset{display:flex;border:1px solid rgba(255,255,255,.2);border-radius:var(--r);overflow:hidden}
+.langset button{background:transparent;border:0;color:rgba(255,255,255,.6);padding:5px 10px;cursor:pointer;font-size:11px;font-family:var(--mono);font-weight:500}
+.langset button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+
+.shell{display:grid;grid-template-columns:246px 1fr;min-height:calc(100vh - 45px)}
+
+/* ---------- roster ---------- */
+.rail{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.railhead{padding:12px 14px 8px;border-bottom:1px solid var(--line2)}
+.eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.search{width:100%;margin-top:8px;padding:6px 9px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:13px}
+.roster{flex:1;overflow-y:auto;padding:6px}
+.rcard{
+  display:flex;gap:9px;align-items:center;width:100%;text-align:start;
+  padding:8px 9px;border:1px solid transparent;border-radius:var(--r);
+  background:transparent;cursor:pointer;margin-bottom:2px;
+}
+.rcard:hover{background:var(--surface)}
+.rcard[aria-current="true"]{background:var(--surface);border-color:var(--line);box-shadow:inset 3px 0 0 var(--teal)}
+.rav{width:32px;height:32px;border-radius:2px;background:var(--surface);border:1px solid var(--line);
+  flex:0 0 auto;object-fit:cover;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.rmeta{min-width:0;flex:1}
+.rname{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsub{font-family:var(--mono);font-size:10px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--alert);flex:0 0 auto}
+.railfoot{padding:10px;border-top:1px solid var(--line2);display:grid;gap:6px}
+.btn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:7px 11px;border-radius:var(--r);cursor:pointer;font-size:12.5px;font-weight:500;
+}
+.btn:hover{border-color:var(--ink2)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:var(--teal);border-color:var(--teal)}
+.btn.danger{color:var(--alert);border-color:#E3C9C6}
+.btn.danger:hover{background:#FBEDEB}
+
+/* ---------- main ---------- */
+.main{padding:0 0 60px;min-width:0}
+.pad{padding:18px 22px}
+
+/* athlete header */
+.ahead{background:var(--card);border-bottom:1px solid var(--line);padding:16px 22px}
+.arow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.photo{
+  width:74px;height:88px;border:1.5px dashed var(--line);border-radius:2px;background:var(--surface);
+  display:grid;place-items:center;cursor:pointer;flex:0 0 auto;overflow:hidden;position:relative;
+}
+.photo:hover{border-color:var(--teal)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo span{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--mute);text-align:center;padding:4px}
+.aname{flex:1;min-width:200px}
+.aname input{
+  font-family:var(--disp);font-weight:700;font-size:24px;letter-spacing:-.01em;
+  border:0;border-bottom:1.5px solid var(--line2);background:transparent;width:100%;padding:2px 0;
+}
+.aname input:focus{border-bottom-color:var(--teal);outline:none}
+.amini{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.amini input{width:104px;padding:4px 7px;border:1px solid var(--line);border-radius:var(--r);font-size:12px;background:var(--surface)}
+
+/* SIGNATURE: season strip */
+.strip{margin-top:14px}
+.striplab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.striprow{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.mcell{
+  position:relative;height:42px;border:1px solid var(--line);border-radius:2px;background:var(--surface);
+  cursor:pointer;overflow:hidden;padding:0;display:block;
+}
+.mcell:hover{border-color:var(--green)}
+.mfill{position:absolute;left:0;right:0;bottom:0;background:var(--green);opacity:.22}
+.mcell.done .mfill{opacity:.4}
+.mcell b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:10px;font-weight:600;color:var(--ink2);letter-spacing:.04em}
+.mcell.now{border-color:var(--ink);border-width:1.5px}
+.mcell.now b{color:var(--ink)}
+.mcell.empty b{color:var(--mute)}
+
+/* tabs */
+.tabs{display:flex;gap:0;background:var(--card);border-bottom:1px solid var(--line);padding:0 22px;overflow-x:auto}
+.tab{
+  border:0;background:transparent;padding:11px 14px;cursor:pointer;white-space:nowrap;
+  font-size:12.5px;font-weight:500;color:var(--ink2);border-bottom:2.5px solid transparent;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--c)}
+.tab .ar{font-size:12px;opacity:.75;margin-inline-start:6px}
+
+/* blocks */
+.sec{margin-bottom:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sech{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 13px;background:var(--c);color:#fff}
+.sech .en{font-family:var(--disp);font-weight:700;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase}
+.sech .ar{font-size:13px;font-weight:500}
+.secb{padding:13px}
+.hint{font-size:11.5px;color:var(--mute);margin:-4px 0 10px}
+
+.fgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.flab{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.flab .en{font-size:10.5px;font-weight:600;letter-spacing:.01em}
+.flab .ar{font-size:11px;color:var(--teal);font-weight:500}
+.f input,.f textarea,.f select{
+  border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
+  padding:6px 8px;font-size:13px;width:100%;
+}
+.f textarea{resize:vertical;min-height:58px;line-height:1.5}
+.f input:focus,.f textarea:focus,.f select:focus{background:#fff;border-color:var(--teal);outline:none}
+
+/* checks */
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:5px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line2);
+  border-radius:var(--r);cursor:pointer;background:var(--surface)}
+.chk:hover{border-color:var(--line)}
+.chk input{margin:2px 0 0;accent-color:var(--c);flex:0 0 auto;width:14px;height:14px}
+.chk.on{background:#fff;border-color:var(--c);box-shadow:inset 2px 0 0 var(--c)}
+.chk .en{font-size:11.5px;line-height:1.25;display:block}
+.chk .ar{font-size:11.5px;color:var(--teal);line-height:1.35;display:block}
+.chk.wide{align-items:center}
+.chk.wide .en{font-size:12.5px}
+
+/* grid tables */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{
+  background:var(--surface);border:1px solid var(--line2);padding:5px 6px;text-align:start;
+  font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);
+}
+.tbl th .ar{display:block;font-size:11px;color:var(--teal);text-transform:none;letter-spacing:0;font-weight:500}
+.tbl td{border:1px solid var(--line2);padding:0;vertical-align:middle}
+.tbl td.lab{padding:5px 7px;background:var(--surface);font-size:11.5px}
+.tbl td.lab .ar{display:block;font-size:11.5px;color:var(--teal)}
+.tbl td input{border:0;background:transparent;width:100%;padding:6px 7px;font-size:12.5px}
+.tbl td input:focus{background:#fff;outline:1.5px solid var(--teal);outline-offset:-1.5px}
+.tblwrap{overflow-x:auto}
+.tbl td.ctr{text-align:center;padding:4px}
+
+/* score segmented */
+.score{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.score button{
+  border:0;background:#fff;width:22px;height:24px;cursor:pointer;font-family:var(--mono);
+  font-size:10.5px;color:var(--mute);border-inline-end:1px solid var(--line2);padding:0;
+}
+.score button:last-child{border-inline-end:0;width:26px}
+.score button:hover{background:var(--surface)}
+.score button[aria-pressed="true"]{background:var(--c);color:#fff;font-weight:600}
+
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px}
+.stat b{display:block;font-family:var(--disp);font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.stat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.stat .ar{font-size:11.5px;color:var(--teal)}
+.stat.warn b{color:var(--alert)}
+.flags{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.flag{display:flex;gap:10px;align-items:center;padding:9px 13px;border-bottom:1px solid var(--line2);cursor:pointer}
+.flag:last-child{border-bottom:0}
+.flag:hover{background:var(--surface)}
+.flag .tag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 6px;border-radius:2px;background:#FBEDEB;color:var(--alert);flex:0 0 auto}
+.flag .tag.soft{background:#FDF3E7;color:var(--amber)}
+.flag .nm{font-weight:600;font-size:13px}
+.flag .ds{font-size:11.5px;color:var(--mute)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.empty h2{font-family:var(--disp);color:var(--ink);font-size:18px;margin:0 0 6px}
+
+.savebar{position:fixed;bottom:0;inset-inline:0;background:var(--ink);color:#fff;padding:7px 22px;
+  display:flex;gap:14px;align-items:center;font-size:11.5px;z-index:50}
+.savebar .spacer{flex:1}
+.savebar .st{font-family:var(--mono);font-size:10px;letter-spacing:.08em;opacity:.7}
+.savebar .st.on{opacity:1;color:#8FD3B0}
+
+
+/* attachments */
+.docs{display:grid;gap:6px}
+.doc{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line2);
+  border-radius:var(--r);background:var(--surface)}
+.doc.miss{border-style:dashed;background:transparent}
+.doc .ic{width:26px;height:30px;border-radius:2px;flex:0 0 auto;display:grid;place-items:center;
+  font-family:var(--mono);font-size:8px;font-weight:600;color:#fff;background:var(--ink2);letter-spacing:.02em}
+.doc.miss .ic{background:transparent;border:1.5px dashed var(--line);color:var(--mute)}
+.doc .nm{flex:1;min-width:0}
+.doc .t1{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc .t1 .ar{margin-inline-start:7px;color:var(--teal);font-weight:400}
+.doc .t2{font-family:var(--mono);font-size:10px;color:var(--mute)}
+.doc .act{display:flex;gap:5px;flex:0 0 auto}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:4px 9px;
+  font-size:11.5px;cursor:pointer}
+.mini:hover{border-color:var(--ink2)}
+.mini.rm{color:var(--alert);border-color:#E3C9C6}
+.mini.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.addbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.addbar select{border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;font-size:12px;background:var(--surface)}
+.cap{font-family:var(--mono);font-size:9.5px;color:var(--mute);letter-spacing:.04em}
+.cap.warn{color:var(--alert)}
+.f input.calc{background:#E7EEF0;color:var(--ink2);cursor:default;font-weight:600}
+.f input.calc:focus{background:#E7EEF0;border-color:var(--line)}
+
+/* assessment chart */
+.chartwrap{display:block}
+.chartwrap svg{width:100%;height:auto;max-width:680px;display:block}
+.dtab{margin-top:16px}
+.legend{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}
+.legend span{font-size:11.5px;font-family:var(--mono);letter-spacing:.03em}
+.dtab{min-width:0}
+.dtab table{width:100%;border-collapse:collapse;font-size:12px}
+.dtab th{text-align:start;font-size:9.5px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--mute);padding:4px 6px;border-bottom:1px solid var(--line)}
+.dtab td{padding:5px 6px;border-bottom:1px solid var(--line2)}
+.dtab td.n{font-family:var(--mono);text-align:center;width:46px}
+.dtab .up{color:var(--ok);font-weight:600}
+.dtab .dn{color:var(--alert);font-weight:600}
+
+/* language modes */
+body[data-lang="en"] .ar{display:none!important}
+body[data-lang="ar"] .en{display:none!important}
+body[data-lang="ar"] .shell{direction:rtl}
+body[data-lang="ar"] .aname input{font-family:var(--body)}
+
+@media (max-width:840px){
+  .shell{grid-template-columns:1fr}
+  .rail{border-right:0;border-bottom:1px solid var(--line);max-height:210px}
+  .fgrid{grid-template-columns:repeat(6,1fr)}
+  .pad{padding:14px}
+  .ahead{padding:14px}
+  .tabs{padding:0 10px}
+}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:10px}
+  .top,.rail,.tabs,.savebar,.noprint{display:none!important}
+  .shell{display:block}
+  .main{padding:0}
+  .pad{padding:0}
+  .ahead{border:0;padding:0 0 8px}
+  .sec{break-inside:avoid;border-color:#999;margin-bottom:9px}
+  .sech{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mfill,.chk.on,.score button[aria-pressed="true"]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .f input,.f textarea,.tbl td input{background:#fff;border-color:#bbb}
+  .printall .sec{display:block!important}
+  .hint{display:none}
+}
+</style>
+
+<div class="top">
+  <div class="brand">Athlete&nbsp;File <em>· 9–14</em></div>
+  <input class="acadname" id="acad" placeholder="Academy name / اسم الأكاديمية">
+  <div class="spacer"></div>
+  <div class="langset" role="group" aria-label="Language">
+    <button data-lang="both" aria-pressed="true">EN+ع</button>
+    <button data-lang="en" aria-pressed="false">EN</button>
+    <button data-lang="ar" aria-pressed="false">ع</button>
+  </div>
+  <button class="tbtn" id="btnPdfOut">Write to PDF</button>
+  <button class="tbtn" id="btnPdfIn">Read from PDF</button>
+  <button class="tbtn" id="btnPrint">Print file</button>
+  <button class="tbtn" id="btnExport">Backup</button>
+  <button class="tbtn" id="btnImport">Restore</button>
+</div>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="railhead">
+      <div class="eyebrow">Squad <span id="cnt"></span></div>
+      <input class="search" id="search" placeholder="Search name or file no.">
+    </div>
+    <div class="roster" id="roster"></div>
+    <div class="railfoot">
+      <button class="btn pri" id="btnAdd">+ Add athlete</button>
+      <button class="btn" id="btnDash">Squad overview</button>
+    </div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<div class="savebar">
+  <span class="st" id="saveSt">ready</span>
+  <span class="spacer"></span>
+  <span style="opacity:.6">Health data on minors. Stored in this app only — take a backup weekly.</span>
+</div>
+
+<input type="file" id="fileIn" accept="application/json" hidden>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<input type="file" id="pdfIn" accept="application/pdf" hidden>
+<input type="file" id="docIn" multiple hidden>
+
+<script>
+/* =======================================================================
+   Bilingual athlete file. Storage: window.storage (private to this user).
+   Keys:  meta            -> {academy}
+          roster          -> [{id,name,fileNo,summary}]
+          ath:<id>        -> {values:{}, photo:dataURL}
+   ======================================================================= */
+
+const MONTHS = [['Sep','سبتمبر'],['Oct','أكتوبر'],['Nov','نوفمبر'],['Dec','ديسمبر'],
+                ['Jan','يناير'],['Feb','فبراير'],['Mar','مارس'],['Apr','أبريل'],['May','مايو']];
+const MKEY = ['sep','oct','nov','dec','jan','feb','mar','apr','may'];
+
+/* ---------- schema helpers ---------- */
+const F  = (k,en,ar,w=4,t='text') => ({t,k,en,ar,w});
+const TA = (k,en,ar,w=12)         => ({t:'area',k,en,ar,w});
+const CH = (en,ar,items,wide)     => ({t:'checks',en,ar,items,wide});
+const GR = (k,en,ar,cols,rows,hint) => ({t:'grid',k,en,ar,cols,rows,hint});
+const S  = (en,ar,c,blocks)       => ({en,ar,c,blocks});
+
+const SCORE_COLS = [
+  {en:'Sept',ar:'سبتمبر',kind:'score',w:'86px'},
+  {en:'Jan',ar:'يناير',kind:'score',w:'86px'},
+  {en:'May',ar:'مايو',kind:'score',w:'86px'},
+  {en:'Evidence — what you saw',ar:'الملاحظة',kind:'text'}
+];
+const domain = (k,en,ar,rows) => GR(k,en,ar,
+  [{en:'Domain',ar:'المجال',kind:'label',w:'34%'},...SCORE_COLS], rows);
+
+const SECTIONS = [
+/* ---------------------------------------------------------------- 1 */
+S('Safety card','بطاقة السلامة','var(--alert)',[
+  {t:'note',en:'This is what a covering coach reads in 30 seconds. Keep it short and concrete.',
+        ar:'ما يقرأه المدرب البديل خلال ٣٠ ثانية — اجعله قصيرا ومحددا'},
+  {t:'fields',en:'Session details',ar:'بيانات التدريب',items:[
+    F('sc.group','Group / squad','المجموعة',4),
+    F('sc.coach','Primary coach','المدرب المسؤول',4),
+    F('sc.updated','Card updated on','تاريخ التحديث',4,'date')]},
+  CH('How this athlete communicates','كيف يتواصل هذا اللاعب',[
+    ['comm.ar','Speaks Arabic','يتحدث العربية'],['comm.en','Speaks English','يتحدث الإنجليزية'],
+    ['comm.lim','Limited speech','كلام محدود'],['comm.nv','Non-verbal','غير ناطق'],
+    ['comm.sign','Uses signs / gestures','يستخدم الإشارات'],['comm.pic','Uses picture cards','يستخدم بطاقات صور'],
+    ['comm.dev','Uses a device','يستخدم جهازا'],['comm.short','Needs short instructions','يحتاج تعليمات قصيرة'],
+    ['comm.demo','Needs demonstration','يحتاج نموذجا عمليا'],['comm.hear','Hearing aid / implant','سماعة أو زراعة'],
+    ['comm.vis','Low vision','ضعف بصر'],['comm.time','Needs extra time','يحتاج وقتا إضافيا']]),
+  TA('sc.commhow','What works best when giving an instruction','ما الأسلوب الأفضل لإعطاء التعليمات'),
+  CH('Must not do — activity restrictions','ممنوع — قيود النشاط',[
+    ['r.contact','No contact / collision','ممنوع الاحتكاك'],['r.jump','No jumping / impact','ممنوع القفز'],
+    ['r.neck','No neck flexion','ممنوع ثني الرقبة'],['r.sprint','No max effort sprint','ممنوع الجري الأقصى'],
+    ['r.load','No heavy load','ممنوع الأحمال الثقيلة'],['r.heat','No heat exposure','ممنوع التعرض للحرارة'],
+    ['r.swim','No unsupervised swimming','ممنوع السباحة دون إشراف'],['r.oh','No overhead work','ممنوع الرفع فوق الرأس']]),
+  TA('sc.rest','Other restrictions, in plain words','قيود أخرى بلغة واضحة'),
+  TA('sc.warn','Warning signs to stop the session — behaviour, colour, breathing, gait','علامات إيقاف التدريب — السلوك واللون والتنفس والمشي'),
+  TA('sc.action','Emergency action: step 1, then, then. Where medication is kept and who gives it.','إجراء الطوارئ: الخطوات بالترتيب — مكان الدواء ومن يعطيه'),
+  {t:'fields',en:'Medication & allergies',ar:'الدواء والحساسية',items:[
+    F('sc.med','Medication kept on site','دواء متوفر بالموقع',5),
+    F('sc.medloc','Stored where','مكان الحفظ',3),
+    F('sc.allergy','Allergies','الحساسية',4)]},
+  GR('contacts','Call in this order','الاتصال بهذا الترتيب',
+    [{en:'Priority',ar:'الأولوية',kind:'label',w:'15%'},{en:'Name',ar:'الاسم',kind:'text'},
+     {en:'Relationship',ar:'صلة القرابة',kind:'text'},{en:'Phone',ar:'الهاتف',kind:'text'},
+     {en:'Alt. phone',ar:'هاتف بديل',kind:'text'}],
+    [{en:'1',ar:'١'},{en:'2',ar:'٢'},{en:'Doctor',ar:'الطبيب'},{en:'Hospital',ar:'المستشفى'}])
+]),
+/* ---------------------------------------------------------------- 2 */
+S('Registration & medical','التسجيل والطبي','var(--teal)',[
+  {t:'note',en:'Restricted. Head coach and administrator only.',ar:'مقيد — المدرب الرئيسي والإداري فقط'},
+  {t:'fields',en:'Athlete identification',ar:'بيانات اللاعب',items:[
+    F('id.nar','Full name (Arabic)','الاسم بالعربية',6),
+    F('id.dob','Date of birth','تاريخ الميلاد',3,'date'),
+    F('id.age','Age (from date of birth)','العمر (يحسب من تاريخ الميلاد)',3),
+    F('id.eid','Emirates ID','رقم الهوية',4),
+    F('id.nat','Nationality','الجنسية',4),
+    F('id.gender','Gender','الجنس',4),
+    F('id.joined','Date joined academy','تاريخ الالتحاق',4,'date'),
+    F('id.lang','Language at home','لغة المنزل',4),
+    F('id.photodate','Photo updated on','تحديث الصورة',4,'date')]},
+  {t:'fields',en:'School',ar:'المدرسة',items:[
+    F('sch.name','School name','اسم المدرسة',5),
+    F('sch.grade','Grade / year','الصف',2),
+    F('sch.phone','School contact','هاتف المدرسة',5),
+    F('sch.iep','Support / IEP plan at school — summarise','خطة الدعم الفردية في المدرسة',12)]},
+  {t:'fields',en:'Home',ar:'السكن',items:[
+    F('home.addr','Address / area','العنوان والمنطقة',8),
+    F('home.emirate','Emirate','الإمارة',4)]},
+  GR('guardians','Guardians','أولياء الأمور',
+    [{en:'Role',ar:'الصفة',kind:'label',w:'16%'},{en:'Full name',ar:'الاسم',kind:'text'},
+     {en:'Mobile',ar:'الجوال',kind:'text'},{en:'Email',ar:'البريد',kind:'text'},
+     {en:'Language',ar:'لغة التواصل',kind:'text'}],
+    [{en:'Guardian 1',ar:'ولي الأمر ١'},{en:'Guardian 2',ar:'ولي الأمر ٢'},{en:'Emergency',ar:'طوارئ'}]),
+  {t:'fields',en:'Collection & transport',ar:'الاصطحاب والتنقل',items:[
+    F('home.collect','Authorised to collect the athlete','المصرح لهم بالاصطحاب',7),
+    F('home.transport','Transport arrangement','وسيلة الحضور',5)]},
+  {t:'fields',en:'Diagnosis',ar:'التشخيص',items:[
+    F('dx.primary','Primary diagnosis','التشخيص الأساسي',6),
+    F('dx.year','Year diagnosed','سنة التشخيص',3),
+    F('dx.by','Diagnosed by','جهة التشخيص',3),
+    F('dx.class','Sport classification, if any','التصنيف الرياضي إن وجد',4),
+    F('dx.classby','Classifying body','الجهة المصنفة',4),
+    F('dx.classval','Valid until','صالح حتى',4,'date')]},
+  CH('Category','الفئة',[
+    ['c.cp','Cerebral palsy','الشلل الدماغي'],['c.limb','Limb deficiency','بتر أو نقص طرف'],
+    ['c.spine','Spinal cord injury','إصابة نخاعية'],['c.md','Muscular dystrophy','ضمور عضلي'],
+    ['c.short','Short stature','قصر القامة'],['c.id','Intellectual disability','إعاقة ذهنية'],
+    ['c.ds','Down syndrome','متلازمة داون'],['c.asd','Autism spectrum','طيف التوحد'],
+    ['c.vi','Visual impairment','إعاقة بصرية'],['c.hi','Hearing impairment','إعاقة سمعية'],
+    ['c.multi','Multiple disability','إعاقة متعددة'],['c.other','Other','أخرى']]),
+  CH('Mobility & equipment','الحركة والمعينات',[
+    ['m.indep','Walks independently','يمشي باستقلالية'],['m.aid','Walks with aid','يمشي بمساعد'],
+    ['m.manual','Manual wheelchair','كرسي يدوي'],['m.power','Power wheelchair','كرسي كهربائي'],
+    ['m.walker','Walker / frame','مشاية'],['m.crutch','Crutches / sticks','عكازات'],
+    ['m.afo','AFO / orthosis','جبيرة'],['m.pros','Prosthesis','طرف صناعي'],
+    ['m.transfer','Needs transfer help','يحتاج مساعدة نقل'],['m.fatigue','Fatigues quickly','يتعب سريعا'],
+    ['m.glass','Glasses','نظارة'],['m.hearaid','Hearing aid','سماعة']]),
+  TA('dx.func','What this athlete can do independently in a session','ما يستطيع فعله باستقلالية أثناء التدريب'),
+  CH('Conditions relevant to exercise','حالات طبية تؤثر على التدريب',[
+    ['h.epi','Epilepsy / seizures','صرع أو تشنجات'],['h.card','Cardiac condition','حالة قلبية'],
+    ['h.asth','Asthma / respiratory','ربو أو تنفسي'],['h.diab','Diabetes','سكري'],
+    ['h.aai','Atlantoaxial instability','عدم ثبات فقرات العنق'],['h.hip','Hip instability','عدم ثبات الورك'],
+    ['h.shunt','Shunt in place','صمام دماغي'],['h.bone','Osteoporosis / fractures','هشاشة عظام'],
+    ['h.sore','Pressure sore risk','خطر تقرحات'],['h.thermo','Thermoregulation issue','اضطراب حراري'],
+    ['h.cont','Continence needs','احتياجات إخراج'],['h.latex','Latex allergy','حساسية اللاتكس']]),
+  GR('meds','Medication','الأدوية',
+    [{en:'Medication',ar:'الدواء',kind:'text'},{en:'Dose',ar:'الجرعة',kind:'text',w:'14%'},
+     {en:'When taken',ar:'وقت الجرعة',kind:'text',w:'18%'},{en:'Effect on training',ar:'الأثر على التدريب',kind:'text'}],
+    [null,null,null,null]),
+  {t:'fields',en:'Allergies & recent procedures',ar:'الحساسية والإجراءات الحديثة',items:[
+    F('dx.allergy','Allergies & reaction','الحساسية ورد الفعل',6),
+    F('dx.surgery','Surgery / botox / casting + date','عمليات أو حقن حديثة والتاريخ',6)]},
+  GR('therapy','Therapy team','الفريق العلاجي',
+    [{en:'Discipline',ar:'التخصص',kind:'label',w:'18%'},{en:'Name',ar:'الاسم',kind:'text'},
+     {en:'Centre',ar:'المركز',kind:'text'},{en:'Contact',ar:'التواصل',kind:'text'},
+     {en:'Sessions / wk',ar:'الجلسات',kind:'text',w:'12%'}],
+    [{en:'Physiotherapy',ar:'علاج طبيعي'},{en:'Occupational',ar:'علاج وظيفي'},
+     {en:'Speech',ar:'نطق'},{en:'Psychology',ar:'نفسي'}]),
+  {t:'fields',en:'Medical clearance — no training before this is signed',ar:'الموافقة الطبية — لا تدريب قبل التوقيع',items:[
+    F('clr.date','Cleared on','تاريخ الموافقة',4,'date'),
+    F('clr.by','Cleared by (name & licence no.)','الطبيب ورقم الترخيص',8),
+    F('clr.limits','Cleared to participate with these limitations','مسموح بالمشاركة ضمن هذه القيود',12)]},
+  CH('Consent — ticked by the guardian','الموافقات — يعبأها ولي الأمر',[
+    ['k.part','Consent to take part in training and activities','أوافق على المشاركة في التدريبات والأنشطة'],
+    ['k.emer','Consent to emergency medical treatment','أوافق على العلاج الطبي الطارئ'],
+    ['k.acc','Medical information given is complete and accurate','المعلومات الطبية كاملة وصحيحة'],
+    ['k.inform','Will inform the academy of any health or medication change','ألتزم بإبلاغ الأكاديمية بأي تغيير صحي'],
+    ['k.photoin','Photos may be used inside the academy','يسمح باستخدام الصور داخل الأكاديمية'],
+    ['k.photoout','Photos may be used outside the academy','يسمح باستخدام الصور خارج الأكاديمية'],
+    ['k.travel','May travel with staff to competitions','يسمح بالسفر مع الطاقم للمسابقات'],
+    ['k.classify','Information may be shared with a classification body','يسمح بمشاركة المعلومات مع جهة التصنيف'],
+    ['k.school','Information may be shared with school or therapy team','يسمح بمشاركة المعلومات مع المدرسة أو الفريق العلاجي']],true),
+  CH('Documents on file','المستندات المرفقة',[
+    ['doc.passport','Passport copy','صورة جواز السفر'],
+    ['doc.eid','Emirates ID copy','صورة الهوية'],
+    ['doc.medreport','Medical report','التقرير الطبي'],
+    ['doc.regform','Signed registration form','استمارة التسجيل موقعة'],
+    ['doc.consent','Signed consent form','نموذج الموافقة موقع'],
+    ['doc.school','School letter / IEP','خطاب المدرسة أو الخطة الفردية']]),
+  {t:'files',group:'reg',en:'Attached documents',ar:'الملفات المرفقة',
+   hint:'Upload from your computer. Ticking above happens automatically when a file is attached.',
+   cats:[['passport','Passport copy','صورة جواز السفر'],
+         ['eid','Emirates ID copy','صورة الهوية'],
+         ['medreport','Medical report','التقرير الطبي'],
+         ['regform','Signed registration form','استمارة التسجيل موقعة'],
+         ['consent','Signed consent form','نموذج الموافقة موقع'],
+         ['school','School letter / IEP','خطاب المدرسة']]},
+  {t:'fields',en:'Data protection',ar:'حماية البيانات',items:[
+    F('dp.signed','Consent signed on','تاريخ التوقيع',4,'date'),
+    F('dp.retain','Record retained until','يحفظ حتى',4,'date'),
+    F('dp.owner','Person responsible for this record','المسؤول عن الملف',4),
+    F('dp.withdraw','Consent withdrawn — what and when','سحب الموافقة — ماذا ومتى',12)]}
+]),
+/* ---------------------------------------------------------------- 3 */
+S('Assessment','التقييم','var(--amber)',[
+  {t:'note',en:'1 cannot yet · 2 with full help · 3 with prompts · 4 independent · 5 independent and consistent · — not applicable. Score against this athlete\'s own last score, never against another athlete.',
+        ar:'١ لا يستطيع · ٢ بمساعدة كاملة · ٣ بتلميح · ٤ مستقل · ٥ مستقل وثابت · — لا ينطبق. قارن اللاعب بنفسه لا بغيره'},
+  domain('a.post','A. Postural control & balance','أ. التحكم بالقوام والتوازن',[
+    {en:'Holds seated posture unsupported',ar:'الجلوس دون سند'},
+    {en:'Holds standing posture 30 sec',ar:'الوقوف ٣٠ ثانية'},
+    {en:'Static balance, one support point',ar:'توازن ثابت على نقطة واحدة'},
+    {en:'Dynamic balance while moving',ar:'التوازن أثناء الحركة'},
+    {en:'Recovers after being off balance',ar:'استعادة التوازن'}]),
+  domain('a.loco','B. Locomotion & gross motor','ب. التنقل والحركة الكبرى',[
+    {en:'Travels 10 m by own means',ar:'يقطع ١٠ أمتار بوسيلته'},
+    {en:'Changes direction on request',ar:'يغير الاتجاه عند الطلب'},
+    {en:'Starts and stops on signal',ar:'البدء والتوقف بالإشارة'},
+    {en:'Bilateral coordination',ar:'التناسق بين الجانبين'},
+    {en:'Sequences two movements',ar:'ربط حركتين متتاليتين'}]),
+  domain('a.obj','C. Object control','ج. التحكم بالأدوات',[
+    {en:'Grasps and releases on purpose',ar:'الإمساك والإفلات بقصد'},
+    {en:'Throws toward a target',ar:'الرمي نحو هدف'},
+    {en:'Catches or traps an object',ar:'الاستقبال أو الإيقاف'},
+    {en:'Strikes or kicks an object',ar:'الضرب أو الركل'},
+    {en:'Manual dexterity, small objects',ar:'المهارة اليدوية الدقيقة'}]),
+  domain('a.body','D. Body scheme & organisation','د. مخطط الجسم والتنظيم',[
+    {en:'Names or points to body parts',ar:'تحديد أجزاء الجسم'},
+    {en:'Crosses the midline',ar:'تجاوز خط المنتصف'},
+    {en:'Shows a dominant side',ar:'وضوح الجانب المسيطر'},
+    {en:'Spatial: in front / behind / beside',ar:'المفاهيم المكانية'},
+    {en:'Rhythm: matches a beat',ar:'الإيقاع ومجاراة النغمة'},
+    {en:'Copies a demonstrated movement',ar:'تقليد حركة معروضة'}]),
+  domain('a.cap','E. Physical capacity','هـ. القدرة البدنية',[
+    {en:'Sustains activity 5 min',ar:'الاستمرار ٥ دقائق'},
+    {en:'Sustains activity 15 min',ar:'الاستمرار ١٥ دقيقة'},
+    {en:'Functional strength for own tasks',ar:'القوة الوظيفية'},
+    {en:'Active range of movement',ar:'مدى الحركة'},
+    {en:'Recovers within 2 min of rest',ar:'التعافي خلال دقيقتين'}]),
+  domain('a.beh','F. Attention, behaviour & social','و. الانتباه والسلوك والتفاعل',[
+    {en:'Follows a one-step instruction',ar:'اتباع تعليمة واحدة'},
+    {en:'Follows a two-step instruction',ar:'اتباع تعليمتين'},
+    {en:'Stays on task 5 min',ar:'التركيز ٥ دقائق'},
+    {en:'Waits and takes turns',ar:'الانتظار وتبادل الأدوار'},
+    {en:'Manages frustration in session',ar:'إدارة الإحباط'},
+    {en:'Interacts with a peer',ar:'التفاعل مع زميل'},
+    {en:'Independent in routine (kit, water)',ar:'الاستقلالية في الروتين'}]),
+  {t:'chart'},
+  GR('a.meas','Functional measures — write the actual number','قياسات وظيفية — سجل الرقم',
+    [{en:'Measure',ar:'القياس',kind:'label',w:'26%'},{en:'Method / adaptation',ar:'الطريقة والتكييف',kind:'text'},
+     {en:'Sept',ar:'سبتمبر',kind:'text',w:'11%'},{en:'Jan',ar:'يناير',kind:'text',w:'11%'},
+     {en:'May',ar:'مايو',kind:'text',w:'11%'}],
+    [{en:'10 m travel time (sec)',ar:'زمن ١٠ أمتار'},{en:'Seated throw distance (m)',ar:'مسافة الرمي جالسا'},
+     {en:'Balance hold (sec)',ar:'زمن الثبات'},{en:'Sit-to-stand in 30 sec',ar:'الوقوف والجلوس ٣٠ ثانية'},
+     {en:'Continuous activity (min)',ar:'مدة النشاط المتصل'},{en:'Target hits out of 10',ar:'الإصابات من ١٠'},
+     {en:'Height (cm) / weight (kg)',ar:'الطول والوزن'},null],
+    'Pick only what is safe and meaningful for this athlete. Same method every time.'),
+  {t:'fields',en:'The athlete\'s own voice — write their words, not yours',ar:'صوت اللاعب — اكتب كلماته هو',items:[
+    F('v.enjoy','What do you enjoy most here?','ما أكثر ما تحبه هنا؟',6),
+    F('v.hard','What do you find hard?','ما الصعب عليك؟',6),
+    F('v.want','What do you want to get better at this year?','ما الذي تريد تحسينه هذا العام؟',12)]},
+  GR('a.assessor','Assessor','المقيّم',
+    [{en:'Point',ar:'الجولة',kind:'label',w:'20%'},{en:'Date',ar:'التاريخ',kind:'text',w:'18%'},
+     {en:'Assessed by',ar:'المقيّم',kind:'text'},{en:'Role / qualification',ar:'الصفة والمؤهل',kind:'text'}],
+    [{en:'Baseline — Sept',ar:'سبتمبر'},{en:'Mid — Jan',ar:'يناير'},{en:'Final — May',ar:'مايو'}],
+    'Some domains need a qualified therapist. Record who did what.')
+]),
+/* ---------------------------------------------------------------- 4 */
+S('Season plan','الخطة الموسمية','var(--teal)',[
+  {t:'note',en:'Written after the September baseline, not before. Three goals — not ten.',
+        ar:'تكتب بعد التقييم المبدئي — ثلاثة أهداف فقط'},
+  GR('p.goals','Three priority goals','ثلاثة أهداف',
+    [{en:'#',ar:'#',kind:'label',w:'6%'},{en:'Goal — what will be different by May',ar:'الهدف — ما الذي سيتغير بحلول مايو',kind:'text'},
+     {en:'Baseline now',ar:'المستوى الحالي',kind:'text',w:'15%'},{en:'Target',ar:'المستهدف',kind:'text',w:'15%'},
+     {en:'Met',ar:'تحقق',kind:'check',w:'7%'}],
+    [{en:'1',ar:'١'},{en:'2',ar:'٢'},{en:'3',ar:'٣'}]),
+  GR('p.macro','Season structure','هيكل الموسم',
+    [{en:'Month',ar:'الشهر',kind:'label',w:'11%'},{en:'Phase',ar:'المرحلة',kind:'text',w:'13%'},
+     {en:'Main focus',ar:'التركيز الرئيسي',kind:'text'},{en:'Sess/wk',ar:'حصص',kind:'text',w:'9%'},
+     {en:'Minutes',ar:'الدقائق',kind:'text',w:'9%'},{en:'Adaptation needed',ar:'التكييف المطلوب',kind:'text'}],
+    MONTHS.map(m=>({en:m[0],ar:m[1]}))),
+  GR('p.cal','Plan around these','خطط حول هذه العوامل',
+    [{en:'Factor',ar:'العامل',kind:'label',w:'26%'},{en:'Dates this season',ar:'التواريخ',kind:'text',w:'22%'},
+     {en:'How the plan changes',ar:'كيف تتغير الخطة',kind:'text'}],
+    [{en:'Heat — outdoor limits',ar:'الحرارة وقيود التدريب الخارجي'},{en:'Ramadan — timing & load',ar:'رمضان — التوقيت والحمل'},
+     {en:'Eid breaks',ar:'إجازات العيد'},{en:'School exam periods',ar:'فترات الامتحانات'},
+     {en:'School holidays',ar:'العطل المدرسية'},{en:'Academy events',ar:'فعاليات الأكاديمية'},
+     {en:'External competitions',ar:'المسابقات الخارجية'},{en:'Medical — surgery, botox',ar:'إجراءات طبية'},
+     {en:'Family travel',ar:'سفر العائلة'}],
+    'Fill in the real dates. These are what break a nine-month plan.'),
+  CH('Adaptations needed every session','التكييفات المطلوبة في كل حصة',[
+    ['ad.equip','Modified equipment','أدوات معدلة'],['ad.ball','Lighter / larger ball','كرة أخف أو أكبر'],
+    ['ad.court','Reduced court / distance','تقليل المساحة'],['ad.rest','Extra rest breaks','فترات راحة إضافية'],
+    ['ad.interval','Shorter work intervals','فترات عمل أقصر'],['ad.indoor','Indoor / shaded only','داخلي أو مظلل'],
+    ['ad.11','1:1 support','دعم فردي'],['ad.visual','Visual schedule','جدول مصور'],
+    ['ad.quiet','Quiet start / low noise','بيئة هادئة'],['ad.routine','Same routine each time','روتين ثابت'],
+    ['ad.buddy','Buddy pairing','إقران مع زميل'],['ad.cool','Cooling & hydration plan','خطة تبريد وترطيب']]),
+  TA('p.setup','What a covering coach must set up before this athlete arrives','ما يجب تجهيزه قبل وصول اللاعب — لمدرب بديل'),
+  {t:'fields',en:'Placement',ar:'التوزيع',items:[
+    F('p.ratio','Support ratio','نسبة الدعم',3),
+    F('p.group','Group placement','المجموعة',4),
+    F('p.sports','Sports / activities','الرياضات والأنشطة',5)]},
+  {t:'files',group:'plan',en:'Training plans & resources','ar':'الخطط التدريبية والمرفقات',
+   hint:'Upload session plans, drill sheets, therapy programmes or anything the covering coach would need.',
+   cats:null},
+  GR('p.review','Review points','مواعيد المراجعة',
+    [{en:'Review',ar:'المراجعة',kind:'label',w:'22%'},{en:'Due',ar:'التاريخ',kind:'text',w:'14%'},
+     {en:'Done',ar:'تم',kind:'check',w:'8%'},{en:'Change made to the plan',ar:'التعديل على الخطة',kind:'text'}],
+    [{en:'End of block 1 (Oct/Nov)',ar:'نهاية المرحلة الأولى'},{en:'Mid-season (January)',ar:'منتصف الموسم'},
+     {en:'End of block 3 (March)',ar:'نهاية المرحلة الثالثة'},{en:'End of season (May)',ar:'نهاية الموسم'}])
+]),
+/* ---------------------------------------------------------------- 5 */
+S('Monthly log','السجل الشهري','var(--green)',[{t:'monthly'}]),
+/* ---------------------------------------------------------------- 6 */
+S('Pathway','المسار','var(--violet)',[
+  {t:'note',en:'Every athlete progresses on every strand. Nobody is defined by the competition strand alone.',
+        ar:'كل لاعب يتقدم في جميع المسارات — ولا يقاس أحد بمسار المنافسة وحده'},
+  ...[['w.part','A. Taking part','أ. المشاركة',[
+        ['Comes to the space and stays','يحضر ويبقى في المكان'],
+        ['Joins part of the session','يشارك في جزء من الحصة'],
+        ['Joins the whole session','يشارك في الحصة كاملة'],
+        ['Attends regularly and arrives ready','يحضر بانتظام وجاهزية'],
+        ['Helps a newer athlete take part','يساعد لاعبا جديدا على المشاركة']]],
+      ['w.indep','B. Independence','ب. الاستقلالية',[
+        ['Needs full help with kit and routine','يحتاج مساعدة كاملة'],
+        ['Helps with own kit when prompted','يساعد في تجهيز أدواته بتلميح'],
+        ['Manages kit and water with reminders','يدير أدواته وماءه بتذكير'],
+        ['Manages own routine independently','يدير روتينه باستقلالية'],
+        ['Sets up and packs away for the group','يجهز ويرتب للمجموعة']]],
+      ['w.skill','C. Movement & sport skill','ج. المهارة الحركية والرياضية',[
+        ['Explores movement with support','يستكشف الحركة بمساعدة'],
+        ['Performs a taught skill with help','يؤدي مهارة بمساعدة'],
+        ['Performs a taught skill independently','يؤدي مهارة باستقلالية'],
+        ['Combines two or more skills in a drill','يدمج مهارتين في تمرين'],
+        ['Applies skills in a game or event','يطبق المهارات في مباراة أو حدث']]],
+      ['w.social','D. Social & team','د. التفاعل والعمل الجماعي',[
+        ['Tolerates being near others','يتقبل وجود الآخرين'],
+        ['Takes a turn when directed','يأخذ دوره عند التوجيه'],
+        ['Works with a partner','يعمل مع زميل'],
+        ['Works in a group and follows team rules','يعمل ضمن مجموعة ويلتزم بالقواعد'],
+        ['Leads a warm-up or supports a teammate','يقود الإحماء أو يدعم زميلا']]],
+      ['w.comp','E. Challenge & competition','هـ. التحدي والمنافسة',[
+        ['Tries a new task when offered','يجرب مهمة جديدة'],
+        ['Takes part in an in-house challenge','يشارك في تحد داخلي'],
+        ['Takes part in an academy festival','يشارك في مهرجان الأكاديمية'],
+        ['Takes part in an external event','يشارك في فعالية خارجية'],
+        ['Represents the academy in formal competition','يمثل الأكاديمية في منافسة رسمية']]]
+     ].map(([k,en,ar,lv])=>GR(k,en,ar,
+        [{en:'Lv',ar:'المستوى',kind:'label',w:'7%'},{en:'What it looks like',ar:'الوصف',kind:'label'},
+         {en:'Date achieved',ar:'تاريخ التحقق',kind:'text',w:'17%'},{en:'Verified by',ar:'اعتمدها',kind:'text',w:'20%'}],
+        lv.map((d,i)=>({en:(i+1)+'  '+d[0],ar:d[1]})))),
+  CH('Where this is heading — review once a year','إلى أين يتجه هذا المسار — يراجع سنويا',[
+    ['dst.rec','Lifelong recreational sport','رياضة ترفيهية مدى الحياة'],
+    ['dst.club','Community club membership','الانضمام لناد مجتمعي'],
+    ['dst.so','Special Olympics pathway','مسار الأولمبياد الخاص'],
+    ['dst.nat','Classification & national pathway','التصنيف والمسار الوطني'],
+    ['dst.school','School / inclusive team sport','الرياضة المدرسية الدامجة'],
+    ['dst.coach','Coaching or volunteering role','دور تدريبي أو تطوعي'],
+    ['dst.health','Health & fitness maintenance','الحفاظ على اللياقة والصحة'],
+    ['dst.none','Not decided yet','لم يتحدد بعد']]),
+  {t:'fields',en:'Ambitions',ar:'الطموحات',items:[
+    F('w.athwant','What the athlete says they want','ما يريده اللاعب نفسه',6),
+    F('w.gwant','What the guardian hopes for','ما يأمله ولي الأمر',6),
+    F('w.reviewed','Reviewed on','تاريخ المراجعة',4,'date')]},
+  {t:'fields',en:'Handover & exit',ar:'التسليم والانتقال',items:[
+    F('x.date','Date left','تاريخ المغادرة',4,'date'),
+    F('x.reason','Reason','السبب',4),
+    F('x.to','Moving to','الجهة التالية',4),
+    F('x.summary','Summary for the next coach: what works, what to avoid, where they were heading','ملخص للمدرب التالي',12),
+    F('x.copy','Copy given to guardian on','سلمت نسخة لولي الأمر',6,'date'),
+    F('x.deleted','Confidential record deleted / archived on','حذف أو أرشفة الملف السري',6,'date')]}
+])
+];
+
+/* ---------------- monthly log schema (rendered per month) -------------- */
+const LOG_FIELDS = m => [
+  {t:'fields',en:'Attendance',ar:'الحضور',items:[
+    F(`log.${m}.plan`,'Sessions planned','الحصص المخططة',3),
+    F(`log.${m}.att`,'Attended','الحضور',3),
+    F(`log.${m}.pct`,'Attendance %','نسبة الحضور',3),
+    F(`log.${m}.absent`,'Main reason for absence','سبب الغياب',3)]},
+  GR(`log.${m}.meas`,'Tracked measures','القياسات المتابعة',
+    [{en:'Measure',ar:'القياس',kind:'text'},{en:'Target',ar:'المستهدف',kind:'text',w:'14%'},
+     {en:'This month',ar:'هذا الشهر',kind:'text',w:'14%'},{en:'Up / same / down',ar:'الاتجاه',kind:'text',w:'22%'}],
+    [null,null,null,null,null],
+    'Carry the same measures forward every month. Changing them loses the trend.'),
+  GR(`log.${m}.goals`,'Goal progress','تقدم الأهداف',
+    [{en:'Goal',ar:'الهدف',kind:'label',w:'12%'},{en:'Behind',ar:'متأخر',kind:'check',w:'9%'},
+     {en:'On track',ar:'في المسار',kind:'check',w:'9%'},{en:'Met',ar:'تحقق',kind:'check',w:'9%'},
+     {en:'Note',ar:'ملاحظة',kind:'text'}],
+    [{en:'Goal 1',ar:'الهدف ١'},{en:'Goal 2',ar:'الهدف ٢'},{en:'Goal 3',ar:'الهدف ٣'}]),
+  {t:'fields',en:'This month',ar:'هذا الشهر',items:[
+    F(`log.${m}.improved`,'What improved','ما الذي تحسن',6),
+    F(`log.${m}.stuck`,'What is stuck — and your next idea','ما المتعثر وما الفكرة البديلة',6),
+    F(`log.${m}.incident`,'Incidents, injuries, medical or medication changes','حوادث أو إصابات أو تغيير دوائي',8),
+    F(`log.${m}.cardupd`,'Safety card needs updating?','هل تحتاج بطاقة السلامة تحديثا؟',4),
+    F(`log.${m}.parent`,'Guardian contacted — date & what was discussed','تواصل مع ولي الأمر',8),
+    F(`log.${m}.next`,'ONE focus for next month','تركيز واحد للشهر القادم',4),
+    F(`log.${m}.by`,'Completed by','عبأها',6),
+    F(`log.${m}.date`,'Date completed','تاريخ التعبئة',6,'date')]}
+];
+
+/* ======================================================================= */
+const $  = s => document.querySelector(s);
+const el = (t,c,h) => { const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n; };
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bi = (en,ar) => `<span class="en">${esc(en)}</span><span class="ar" dir="rtl">${esc(ar)}</span>`;
+const uid = () => 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+let ROSTER = [], CUR = null, REC = null, TAB = 0, LOGM = 0, SAVET = null;
+
+/* ---------------- storage ---------------- */
+async function sGet(k){ try{ const r=await window.storage.get(k,false); return r?JSON.parse(r.value):null; }catch(e){ return null; } }
+async function sSet(k,v){ try{ await window.storage.set(k,JSON.stringify(v),false); return true; }catch(e){ status('save failed — take a backup',true); return false; } }
+async function sDel(k){ try{ await window.storage.delete(k,false); }catch(e){} }
+
+function status(t,bad){ const n=$('#saveSt'); n.textContent=t; n.className='st'+(bad?'':' on');
+  clearTimeout(status._t); status._t=setTimeout(()=>{n.textContent='ready';n.className='st';},2200); }
+
+function queueSave(){ clearTimeout(SAVET); SAVET=setTimeout(saveNow,600); }
+async function saveNow(){
+  if(!CUR) return;
+  await sSet('ath:'+CUR, REC);
+  const r = ROSTER.find(a=>a.id===CUR);
+  if(r){ r.name=REC.values['id.name']||'Unnamed'; r.fileNo=REC.values['id.fileno']||'';
+         r.summary=summarise(REC); await sSet('roster',ROSTER); }
+  status('saved');
+  renderRoster();
+}
+
+/* ---------------- derived flags ---------------- */
+function summarise(rec){
+  const v=rec.values||{};
+  const logged = MKEY.filter(m=>v[`log.${m}.date`]||v[`log.${m}.att`]).length;
+  return {
+    cleared: !!v['clr.date'],
+    consent: !!v['k.part'] && !!v['k.emer'],
+    baseline: Object.keys(v).some(k=>/^a\..+\.\d+\.1$/.test(k)&&v[k]),
+    card: v['sc.updated']||'',
+    logged,
+    lastLog: MKEY.filter(m=>v[`log.${m}.date`]||v[`log.${m}.att`]).pop()||'',
+    docs: ['passport','eid','medreport','regform'].filter(d=>v['doc.'+d]).length,
+    age: (()=>{ const a=ageFrom(v['id.dob']); return (a&&a!=='future')?a.y:null; })()
+  };
+}
+function flagsFor(a){
+  const s=a.summary||{}, out=[];
+  if(!s.cleared) out.push(['hard','No medical clearance','لا توجد موافقة طبية']);
+  if(!s.consent) out.push(['hard','Consent incomplete','الموافقات غير مكتملة']);
+  if((s.docs||0)<4) out.push(['soft',`Documents missing (${s.docs||0} of 4)`,'مستندات ناقصة']);
+  if(!s.baseline) out.push(['soft','No baseline assessment','لا يوجد تقييم مبدئي']);
+  if(!s.card) out.push(['soft','Safety card never dated','بطاقة السلامة بلا تاريخ']);
+  else{ const d=new Date(s.card); if(!isNaN(d) && (Date.now()-d)/8.64e7>182)
+        out.push(['soft','Safety card over 6 months old','بطاقة السلامة قديمة']); }
+  if((s.logged||0)===0) out.push(['soft','No monthly log yet','لا يوجد سجل شهري']);
+  return out;
+}
+
+/* ---------------- roster ---------------- */
+function renderRoster(){
+  const q=($('#search').value||'').toLowerCase();
+  const list=ROSTER.filter(a=>!q||(a.name||'').toLowerCase().includes(q)||(a.fileNo||'').toLowerCase().includes(q));
+  $('#cnt').textContent = ROSTER.length?`· ${ROSTER.length}`:'';
+  const box=$('#roster'); box.innerHTML='';
+  if(!ROSTER.length){ box.appendChild(el('div','empty','<p style="font-size:12px">No athletes yet.<br>Add the first one.</p>')); return; }
+  list.forEach(a=>{
+    const f=flagsFor(a), hard=f.some(x=>x[0]==='hard');
+    const b=el('button','rcard');
+    b.setAttribute('aria-current', a.id===CUR?'true':'false');
+    b.innerHTML=`<span class="rav">${a.photo?`<img src="${a.photo}" alt="">`:esc((a.name||'?').trim().charAt(0).toUpperCase()||'?')}</span>
+      <span class="rmeta"><span class="rname">${esc(a.name||'Unnamed')}</span>
+      <span class="rsub">${f.length?`<span class="dot" style="background:${hard?'var(--alert)':'var(--amber)'}"></span>`:''}
+      ${esc(a.fileNo||'—')}${(a.summary&&a.summary.age!=null)?' · '+a.summary.age+'y':''} · ${(a.summary&&a.summary.logged)||0}/9</span></span>`;
+    b.onclick=()=>openAthlete(a.id);
+    box.appendChild(b);
+  });
+}
+
+/* ---------------- render: dashboard ---------------- */
+function renderDash(){
+  CUR=null; renderRoster();
+  const m=$('#main'); m.innerHTML='';
+  const wrap=el('div','pad');
+  const need=ROSTER.filter(a=>flagsFor(a).some(f=>f[0]==='hard'));
+  const logs=ROSTER.reduce((s,a)=>s+((a.summary&&a.summary.logged)||0),0);
+  wrap.appendChild(el('div','', `<div class="eyebrow">Squad overview</div>
+    <h1 style="font-family:var(--disp);font-size:26px;margin:4px 0 18px;letter-spacing:-.01em">
+    Who needs attention <span class="ar" dir="rtl" style="font-family:var(--body);font-size:19px;color:var(--teal)">من يحتاج متابعة</span></h1>`));
+  const stats=el('div','stats');
+  [[ROSTER.length,'Athletes','اللاعبون',0],
+   [need.length,'Cannot train yet','لا يمكنهم التدريب',1],
+   [ROSTER.filter(a=>a.summary&&a.summary.baseline).length,'Baselined','لديهم تقييم مبدئي',0],
+   [logs,'Monthly logs done','سجلات شهرية',0]
+  ].forEach(([n,en,ar,w])=>{
+    stats.appendChild(el('div','stat'+(w&&n?' warn':''),`<b>${n}</b><div class="k">${esc(en)}</div><div class="ar" dir="rtl">${esc(ar)}</div>`));
+  });
+  wrap.appendChild(stats);
+
+  const all=[]; ROSTER.forEach(a=>flagsFor(a).forEach(f=>all.push([a,f])));
+  const fl=el('div','flags');
+  if(!all.length){
+    fl.appendChild(el('div','empty',`<h2>Everything is up to date</h2><p style="font-size:12.5px">No missing clearances, baselines or logs.</p>`));
+  } else {
+    all.sort((x,y)=>(x[1][0]==='hard'?-1:1)-(y[1][0]==='hard'?-1:1));
+    all.forEach(([a,[sev,en,ar]])=>{
+      const r=el('div','flag',`<span class="tag${sev==='soft'?' soft':''}">${sev==='hard'?'blocked':'due'}</span>
+        <span><span class="nm">${esc(a.name||'Unnamed')}</span>
+        <span class="ds"> — ${bi(en,ar)}</span></span>`);
+      r.onclick=()=>openAthlete(a.id); fl.appendChild(r);
+    });
+  }
+  wrap.appendChild(fl);
+  m.appendChild(wrap);
+}
+
+/* ---------------- render: athlete ---------------- */
+async function openAthlete(id){
+  CUR=id; REC = await sGet('ath:'+id) || {values:{},photo:''};
+  REC.values = REC.values||{}; TAB=0; renderRoster(); renderAthlete();
+  $('#main').scrollTo?.(0,0); window.scrollTo(0,0);
+}
+
+function renderAthlete(){
+  const m=$('#main'); m.innerHTML='';
+  const v=REC.values;
+
+  /* header */
+  const h=el('div','ahead');
+  const row=el('div','arow');
+  const ph=el('button','photo');
+  ph.innerHTML = REC.photo?`<img src="${REC.photo}" alt="Athlete photo">`
+    :`<span>PHOTO<br><span dir="rtl">صورة</span></span>`;
+  ph.title='Add or replace photo';
+  ph.onclick=()=>{ $('#photoIn').click(); };
+  row.appendChild(ph);
+
+  const nm=el('div','aname');
+  nm.innerHTML=`<input id="nmIn" placeholder="Athlete name / اسم اللاعب" value="${esc(v['id.name']||'')}">
+    <div class="amini">
+      <input id="fnIn" placeholder="File no." value="${esc(v['id.fileno']||'')}">
+      <input id="sqIn" placeholder="Squad" value="${esc(v['sc.group']||'')}">
+      <input id="seIn" placeholder="Season" value="${esc(v['id.season']||'')}">
+    </div>`;
+  row.appendChild(nm);
+  h.appendChild(row);
+
+  /* SIGNATURE — season strip */
+  const done = MKEY.map(k=>{
+    const a=parseFloat(v[`log.${k}.att`]), p=parseFloat(v[`log.${k}.plan`]);
+    const filled = !!(v[`log.${k}.date`]||v[`log.${k}.att`]);
+    let pct = 0;
+    if(!isNaN(a)&&!isNaN(p)&&p>0) pct=Math.max(6,Math.min(100,a/p*100));
+    else if(filled) pct=40;
+    return {filled,pct};
+  });
+  const strip=el('div','strip');
+  strip.innerHTML=`<div class="striplab"><span class="eyebrow">Season · Sept → May</span>
+    <span class="eyebrow">${done.filter(d=>d.filled).length} of 9 logged</span></div>`;
+  const sr=el('div','striprow');
+  MONTHS.forEach((mo,i)=>{
+    const c=el('button','mcell'+(done[i].filled?' done':' empty')+(i===LOGM?' now':''));
+    c.innerHTML=`<span class="mfill" style="height:${done[i].pct}%"></span><b>${mo[0]}</b>`;
+    c.title=`${mo[0]} — open monthly log`;
+    c.onclick=()=>{ LOGM=i; TAB=4; renderAthlete(); };
+    sr.appendChild(c);
+  });
+  strip.appendChild(sr); h.appendChild(strip);
+  m.appendChild(h);
+
+  /* tabs */
+  const tabs=el('div','tabs');
+  SECTIONS.forEach((s,i)=>{
+    const t=el('button','tab',`<span class="en">${esc(s.en)}</span><span class="ar" dir="rtl">${esc(s.ar)}</span>`);
+    t.setAttribute('aria-selected', i===TAB?'true':'false');
+    t.style.setProperty('--c',s.c);
+    t.onclick=()=>{ TAB=i; renderAthlete(); };
+    tabs.appendChild(t);
+  });
+  m.appendChild(tabs);
+
+  /* body */
+  const body=el('div','pad');
+  const sec=SECTIONS[TAB];
+  const blocks = sec.blocks.some(b=>b.t==='monthly') ? monthlyBlocks() : sec.blocks;
+  blocks.forEach(b=>body.appendChild(renderBlock(b,sec.c)));
+
+  const del=el('div','noprint',''); del.style.marginTop='24px';
+  const db=el('button','btn danger','Delete this athlete');
+  db.onclick=async()=>{ if(!confirm('Delete this athlete and their whole file? This cannot be undone.')) return;
+    for(const f of (REC.files||[])) await sDel('att:'+f.id);
+    await sDel('ath:'+CUR); ROSTER=ROSTER.filter(a=>a.id!==CUR); await sSet('roster',ROSTER); renderDash(); };
+  del.appendChild(db); body.appendChild(del);
+  m.appendChild(body);
+
+  /* header bindings */
+  bindIn($('#nmIn'),'id.name'); bindIn($('#fnIn'),'id.fileno'); bindIn($('#sqIn'),'sc.group');
+  bindIn($('#seIn'),'id.season');
+  syncAge();
+}
+
+function monthlyBlocks(){
+  const mo=MKEY[LOGM];
+  const picker={t:'monthpick'};
+  return [picker, ...LOG_FIELDS(mo)];
+}
+
+function bindIn(node,key){
+  if(!node) return;
+  node.addEventListener('input',()=>{ REC.values[key]=node.value; queueSave(); });
+}
+
+/* ---------------- block renderers ---------------- */
+function renderBlock(b,c){
+  if(b.t==='note'){
+    const n=el('div','sec'); n.style.setProperty('--c',c);
+    n.innerHTML=`<div class="secb" style="padding:10px 13px;font-size:12px;color:var(--ink2);
+      border-inline-start:3px solid ${c}">${bi(b.en,b.ar)}</div>`;
+    return n;
+  }
+  if(b.t==='chart'){
+    const n=el('div','sec'); n.style.setProperty('--c',c);
+    n.appendChild(el('div','sech','<span class="en">Profile — mean score by domain</span>'
+      +'<span class="ar" dir="rtl">الملف البياني — متوسط كل مجال</span>'));
+    const bd=el('div','secb'); const host=el('div',''); host.id='chartHost';
+    host.appendChild(chartNode()); bd.appendChild(host); n.appendChild(bd);
+    return n;
+  }
+  if(b.t==='monthpick'){
+    const n=el('div','sec noprint'); n.style.setProperty('--c',c);
+    const bd=el('div','secb');
+    bd.innerHTML=`<div class="eyebrow" style="margin-bottom:7px">Month being updated</div>`;
+    const g=el('div',''); g.style.cssText='display:flex;gap:5px;flex-wrap:wrap';
+    MONTHS.forEach((mo,i)=>{
+      const t=el('button','btn',`${mo[0]}`);
+      if(i===LOGM){ t.style.background=c; t.style.color='#fff'; t.style.borderColor=c; }
+      t.onclick=()=>{ LOGM=i; renderAthlete(); };
+      g.appendChild(t);
+    });
+    bd.appendChild(g); n.appendChild(bd); return n;
+  }
+
+  const n=el('div','sec'); n.style.setProperty('--c',c);
+  n.appendChild(el('div','sech',`<span class="en">${esc(b.en||'')}</span><span class="ar" dir="rtl">${esc(b.ar||'')}</span>`));
+  const bd=el('div','secb');
+  if(b.hint) bd.appendChild(el('div','hint',esc(b.hint)));
+
+  if(b.t==='fields'){
+    const g=el('div','fgrid');
+    b.items.forEach(f=>g.appendChild(fieldNode(f)));
+    bd.appendChild(g);
+  }
+  else if(b.t==='area'){
+    const d=el('div','f'); const ta=el('textarea'); ta.value=REC.values[b.k]||'';
+    ta.addEventListener('input',()=>{ REC.values[b.k]=ta.value; queueSave(); });
+    d.appendChild(ta); bd.appendChild(d);
+  }
+  else if(b.t==='checks'){
+    const g=el('div','checks');
+    if(b.wide) g.style.gridTemplateColumns='1fr';
+    b.items.forEach(([k,en,ar])=>{
+      const on=!!REC.values[k];
+      const l=el('label','chk'+(on?' on':'')+(b.wide?' wide':''));
+      l.innerHTML=`<input type="checkbox" ${on?'checked':''}>
+        <span><span class="en">${esc(en)}</span><span class="ar" dir="rtl">${esc(ar)}</span></span>`;
+      l.querySelector('input').onchange=e=>{
+        REC.values[k]=e.target.checked?1:0; l.classList.toggle('on',e.target.checked); queueSave(); };
+      g.appendChild(l);
+    });
+    bd.appendChild(g);
+  }
+  else if(b.t==='grid'){ bd.appendChild(gridNode(b,c)); }
+  else if(b.t==='files'){ bd.appendChild(filesNode(b,c)); }
+
+  n.appendChild(bd); return n;
+}
+
+/* ---------------- attachments ---------------- */
+const MAXBYTES = 3.4*1024*1024;
+const fmtSize = b => b>1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(b/1024))+' KB';
+const extOf = f => (f.mime||'').includes('pdf') ? 'PDF'
+                 : (f.mime||'').startsWith('image') ? 'IMG'
+                 : ((f.name||'').split('.').pop()||'FILE').slice(0,4).toUpperCase();
+
+function readFile(file, asImage){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onerror=()=>rej();
+    r.onload=()=>{
+      if(!asImage) return res(r.result);
+      const im=new Image();
+      im.onerror=()=>res(r.result);
+      im.onload=()=>{
+        const MAX=1500, sc=Math.min(1,MAX/Math.max(im.width,im.height));
+        if(sc===1 && file.size<900000) return res(r.result);
+        const cv=document.createElement('canvas');
+        cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc);
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        res(cv.toDataURL('image/jpeg',.82));
+      };
+      im.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function attAdd(file, group, cat){
+  const isImg=(file.type||'').startsWith('image');
+  if(!isImg && file.size>MAXBYTES){
+    alert(`"${file.name}" is ${fmtSize(file.size)}. The limit is 3.4 MB per file.\nScan it at a lower quality, or split it, and try again.`);
+    return;
+  }
+  status('adding file…');
+  let data;
+  try{ data=await readFile(file,isImg); }
+  catch(e){ alert('That file could not be read. Try a different copy.'); return; }
+  if(data.length>4.8*1024*1024){
+    alert(`"${file.name}" is still too large after compression. Use a smaller scan.`); return;
+  }
+  const id=uid();
+  if(!await sSet('att:'+id,data)){ alert('The file could not be saved. Take a backup and try again.'); return; }
+  REC.files=REC.files||[];
+  REC.files.push({id,group,cat:cat||'',name:file.name,size:file.size,mime:file.type,
+                  added:new Date().toISOString().slice(0,10)});
+  if(cat) REC.values['doc.'+cat]=1;
+  await saveNow(); renderAthlete();
+  status('file attached');
+}
+
+async function attOpen(f){
+  const d=await sGet('att:'+f.id);
+  if(!d){ alert('That file is missing from storage. Restore from a backup.'); return; }
+  const [head,b64]=d.split(',');
+  const mime=(head.match(/:(.*?);/)||[,f.mime||'application/octet-stream'])[1];
+  const bin=atob(b64), arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  const u=URL.createObjectURL(new Blob([arr],{type:mime}));
+  const a=el('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.download=f.name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),8000);
+}
+
+async function attDel(f){
+  if(!confirm(`Remove "${f.name}" from this athlete's file?`)) return;
+  await sDel('att:'+f.id);
+  REC.files=(REC.files||[]).filter(x=>x.id!==f.id);
+  if(f.cat && !(REC.files||[]).some(x=>x.cat===f.cat)) REC.values['doc.'+f.cat]=0;
+  await saveNow(); renderAthlete(); status('file removed');
+}
+
+let PENDING=null;
+function filesNode(b,c){
+  const box=el('div','');
+  const list=el('div','docs');
+  const mine=(REC.files||[]).filter(f=>f.group===b.group);
+
+  if(b.cats){
+    b.cats.forEach(([cat,en,ar])=>{
+      const got=mine.filter(f=>f.cat===cat);
+      if(!got.length){
+        const d=el('div','doc miss');
+        d.innerHTML=`<span class="ic">—</span><span class="nm">
+          <span class="t1"><span class="en">${esc(en)}</span><span class="ar" dir="rtl">${esc(ar)}</span></span>
+          <span class="t2">not attached</span></span>`;
+        const act=el('div','act');
+        const up=el('button','mini go','Upload');
+        up.onclick=()=>{ PENDING={group:b.group,cat}; $('#docIn').click(); };
+        act.appendChild(up); d.appendChild(act); list.appendChild(d);
+      } else got.forEach(f=>list.appendChild(docRow(f,en,ar)));
+    });
+    const extra=mine.filter(f=>!f.cat);
+    extra.forEach(f=>list.appendChild(docRow(f,'Additional document','مستند إضافي')));
+  } else {
+    if(!mine.length){
+      const d=el('div','doc miss');
+      d.innerHTML=`<span class="ic">—</span><span class="nm"><span class="t1">Nothing uploaded yet</span>
+        <span class="t2">session plans, drill sheets, therapy programmes</span></span>`;
+      list.appendChild(d);
+    }
+    mine.forEach(f=>list.appendChild(docRow(f,'','')));
+  }
+  box.appendChild(list);
+
+  const bar=el('div','addbar noprint');
+  const add=el('button','btn','+ Upload from my computer');
+  add.onclick=()=>{ PENDING={group:b.group,cat:''}; $('#docIn').click(); };
+  bar.appendChild(add);
+  const used=mine.reduce((t,f)=>t+(f.size||0),0);
+  bar.appendChild(el('span','cap',`${mine.length} file${mine.length===1?'':'s'} · ${fmtSize(used||0)} · max 3.4 MB each`));
+  box.appendChild(bar);
+  return box;
+}
+
+function docRow(f,en,ar){
+  const d=el('div','doc');
+  d.innerHTML=`<span class="ic">${esc(extOf(f))}</span><span class="nm">
+    <span class="t1">${esc(f.name)}${en?`<span class="ar" dir="rtl">${esc(ar)}</span>`:''}</span>
+    <span class="t2">${en?esc(en)+' · ':''}${fmtSize(f.size||0)} · added ${esc(f.added||'')}</span></span>`;
+  const act=el('div','act noprint');
+  const o=el('button','mini','Open'); o.onclick=()=>attOpen(f);
+  const r=el('button','mini rm','Remove'); r.onclick=()=>attDel(f);
+  act.append(o,r); d.appendChild(act);
+  return d;
+}
+
+/* ---------------- assessment chart ---------------- */
+const SERIES=[['Sept','سبتمبر','#7C8A91'],['Jan','يناير','#C2703A'],['May','مايو','#0E5A63']];
+
+function assessData(){
+  return SECTIONS[2].blocks
+    .filter(b=>b.t==='grid' && b.cols.some(c=>c.kind==='score'))
+    .map(b=>{
+      const cols=[1,2,3].map(ci=>{
+        const v=b.rows.map((r,ri)=>REC.values[`${b.k}.${ri}.${ci}`])
+          .map(Number).filter(x=>x>=1&&x<=5);
+        return v.length ? v.reduce((a,c)=>a+c,0)/v.length : null;
+      });
+      const m=b.en.match(/^([A-F])\.\s*(.+)$/);
+      return {letter:m?m[1]:'?', label:m?m[2]:b.en, ar:b.ar.replace(/^[^\s]+\s*/,''), cols};
+    });
+}
+
+function chartNode(){
+  const box=el('div','');
+  const D=assessData();
+  const any=D.some(d=>d.cols.some(v=>v!==null));
+  if(!any){
+    box.appendChild(el('div','empty','<h2>No scores yet</h2><p style="font-size:12.5px">Score the domains above and the profile will draw itself.</p>'));
+    return box;
+  }
+  const lg=el('div','legend');
+  SERIES.forEach(([en,ar,col],i)=>{
+    if(!D.some(d=>d.cols[i]!==null)) return;
+    lg.appendChild(el('span','',`<i style="background:${col}"></i><span class="en">${en}</span><span class="ar" dir="rtl">${ar}</span>`));
+  });
+  box.appendChild(lg);
+
+  const wrap=el('div','chartwrap');
+  wrap.appendChild(columnsSVG(D));
+  wrap.appendChild(deltaTable(D));
+  box.appendChild(wrap);
+  return box;
+}
+
+function columnsSVG(D){
+  const NS='http://www.w3.org/2000/svg';
+  const W=680, H=300, L=36, R=14, T=18, B=60;
+  const pw=W-L-R, ph=H-T-B;
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','Mean assessment score by domain for September, January and May');
+  const add=(tag,attrs,txt)=>{
+    const e=document.createElementNS(NS,tag);
+    for(const k in attrs) e.setAttribute(k,attrs[k]);
+    if(txt!=null) e.textContent=txt;
+    svg.appendChild(e); return e;
+  };
+  const y=v=>T+ph-(v/5)*ph;
+
+  for(let g=0;g<=5;g++){
+    add('line',{x1:L,y1:y(g),x2:L+pw,y2:y(g),
+                stroke:g?'#E4EBED':'#CFDADE','stroke-width':g?0.8:1.2});
+    add('text',{x:L-8,y:y(g)+3.5,'text-anchor':'end',
+      'font-family':"'IBM Plex Mono',monospace",'font-size':9,fill:'#7C8A91'},g);
+  }
+
+  const active=[0,1,2].filter(i=>D.some(d=>d.cols[i]!=null));
+  const gW=pw/D.length;
+  const bW=Math.min(30,(gW*0.68)/Math.max(1,active.length));
+
+  D.forEach((d,gi)=>{
+    const gx=L+gi*gW;
+    if(gi) add('line',{x1:gx,y1:T,x2:gx,y2:T+ph,stroke:'#F0F5F6','stroke-width':1});
+    const pad=(gW-bW*active.length)/2;
+    active.forEach((si,k)=>{
+      const v=d.cols[si];
+      if(v==null) return;
+      const x=gx+pad+k*bW, h=Math.max(2,(v/5)*ph);
+      add('rect',{x:x+1.5,y:y(v),width:Math.max(4,bW-3),height:h,fill:SERIES[si][2],rx:1.5});
+      add('text',{x:x+1.5+Math.max(4,bW-3)/2,y:y(v)-5,'text-anchor':'middle',
+        'font-family':"'IBM Plex Mono',monospace",'font-size':8.5,
+        'font-weight':500,fill:'#3E555F'}, v.toFixed(1));
+    });
+    add('text',{x:gx+gW/2,y:T+ph+21,'text-anchor':'middle',
+      'font-family':"'IBM Plex Mono',monospace",'font-size':12.5,
+      'font-weight':600,fill:'#16323F'}, d.letter);
+    const short=t=>t.length>20?t.slice(0,19)+'…':t;
+    add('text',{x:gx+gW/2,y:T+ph+36,'text-anchor':'middle','class':'en',
+      'font-family':"'IBM Plex Sans Arabic',sans-serif",'font-size':8,fill:'#7C8A91'}, short(d.label));
+    add('text',{x:gx+gW/2,y:T+ph+36,'text-anchor':'middle','class':'ar',
+      'font-family':"'IBM Plex Sans Arabic',sans-serif",'font-size':8.5,fill:'#7C8A91'}, short(d.ar));
+  });
+
+  add('line',{x1:L,y1:T+ph,x2:L+pw,y2:T+ph,stroke:'#CFDADE','stroke-width':1.2});
+  return svg;
+}
+
+function deltaTable(D){
+  const w=el('div','dtab');
+  const t=el('table','');
+  t.innerHTML=`<thead><tr><th>Domain</th><th style="text-align:center">Sept</th>
+    <th style="text-align:center">Jan</th><th style="text-align:center">May</th>
+    <th style="text-align:center">Change</th></tr></thead>`;
+  const tb=el('tbody','');
+  D.forEach(d=>{
+    const f=v=>v==null?'—':v.toFixed(1);
+    const first=d.cols.find(v=>v!==null);
+    const last=[...d.cols].reverse().find(v=>v!==null);
+    let ch='—', cls='';
+    if(first!=null && last!=null && last!==first){
+      const diff=last-first; ch=(diff>0?'+':'')+diff.toFixed(1); cls=diff>0?'up':'dn';
+    } else if(first!=null) ch='0.0';
+    const tr=el('tr','');
+    tr.innerHTML=`<td><b>${d.letter}</b> <span class="en">${esc(d.label)}</span><span class="ar" dir="rtl">${esc(d.ar)}</span></td>
+      <td class="n">${f(d.cols[0])}</td><td class="n">${f(d.cols[1])}</td><td class="n">${f(d.cols[2])}</td>
+      <td class="n ${cls}">${ch}</td>`;
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); w.appendChild(t);
+  w.appendChild(el('div','cap','Mean of scored items. Items marked — are left out.'));
+  return w;
+}
+
+function refreshChart(){
+  const host=document.getElementById('chartHost');
+  if(!host) return;
+  host.innerHTML=''; host.appendChild(chartNode());
+}
+
+/* ---------------- age, derived from date of birth ---------------- */
+function ageFrom(dob){
+  if(!dob) return null;
+  const d=new Date(dob);
+  if(isNaN(d)) return null;
+  const now=new Date();
+  if(d>now) return 'future';
+  let y=now.getFullYear()-d.getFullYear();
+  let m=now.getMonth()-d.getMonth();
+  if(now.getDate()<d.getDate()) m--;
+  if(m<0){ y--; m+=12; }
+  if(y<0||y>120) return null;
+  return {y,m};
+}
+
+function syncAge(){
+  const a=ageFrom(REC.values['id.dob']);
+  const val=(a&&a!=='future') ? String(a.y) : '';
+  if(REC.values['id.age']!==val){ REC.values['id.age']=val; queueSave(); }
+  const inp=document.getElementById('ageIn');
+  if(inp) inp.value=val;
+  const cap=document.getElementById('ageCap');
+  if(!cap) return;
+  if(a==='future'){ cap.textContent='That date is in the future'; cap.className='cap warn'; }
+  else if(!a){ cap.textContent='enter the date of birth'; cap.className='cap'; }
+  else {
+    cap.textContent=`${a.y} years ${a.m} month${a.m===1?'':'s'}`
+      + (a.y<9?' · below academy age' : a.y>14?' · above academy age' : '');
+    cap.className='cap'+((a.y<9||a.y>14)?' warn':'');
+  }
+}
+
+function fieldNode(f){
+  const d=el('div','f'); d.style.gridColumn=`span ${f.w||4}`;
+  d.innerHTML=`<span class="flab"><span class="en">${esc(f.en)}</span><span class="ar" dir="rtl">${esc(f.ar)}</span></span>`;
+  const v=REC.values[f.k]||'';
+  let inp;
+  if(f.t==='area'){ inp=el('textarea'); inp.value=v; }
+  else { inp=el('input'); inp.type=f.t==='date'?'date':'text'; inp.value=v; }
+  if(f.k==='id.age'){
+    inp.id='ageIn'; inp.readOnly=true; inp.tabIndex=-1;
+    inp.classList.add('calc');
+    inp.title='Calculated from the date of birth';
+    const cap=el('div','cap'); cap.id='ageCap';
+    d.appendChild(inp); d.appendChild(cap);
+    return d;
+  }
+  inp.addEventListener('input',()=>{ REC.values[f.k]=inp.value; queueSave();
+    if(f.k==='id.dob') syncAge();
+    if(f.k.startsWith('log.')) refreshStrip(); });
+  d.appendChild(inp); return d;
+}
+
+function refreshStrip(){
+  const v=REC.values;
+  document.querySelectorAll('.mcell').forEach((c,i)=>{
+    const k=MKEY[i];
+    const a=parseFloat(v[`log.${k}.att`]), p=parseFloat(v[`log.${k}.plan`]);
+    const filled=!!(v[`log.${k}.date`]||v[`log.${k}.att`]);
+    let pct=0;
+    if(!isNaN(a)&&!isNaN(p)&&p>0) pct=Math.max(6,Math.min(100,a/p*100)); else if(filled) pct=40;
+    c.classList.toggle('done',filled); c.classList.toggle('empty',!filled);
+    c.querySelector('.mfill').style.height=pct+'%';
+  });
+}
+
+function gridNode(b,c){
+  const w=el('div','tblwrap'), t=el('table','tbl');
+  const hd=el('tr','');
+  b.cols.forEach(col=>{
+    const th=el('th','',`${esc(col.en)}<span class="ar" dir="rtl">${esc(col.ar)}</span>`);
+    if(col.w) th.style.width=col.w;
+    hd.appendChild(th);
+  });
+  t.appendChild(el('thead','')).appendChild(hd);
+  const tb=el('tbody','');
+  b.rows.forEach((row,ri)=>{
+    const tr=el('tr','');
+    b.cols.forEach((col,ci)=>{
+      const key=`${b.k}.${ri}.${ci}`;
+      const td=el('td','');
+      if(col.kind==='label' && row){
+        td.className='lab';
+        td.innerHTML=`<span class="en">${esc(row.en)}</span><span class="ar" dir="rtl">${esc(row.ar)}</span>`;
+      } else if(col.kind==='score'){
+        td.className='ctr'; td.appendChild(scoreNode(key,c));
+      } else if(col.kind==='check'){
+        td.className='ctr';
+        const cb=el('input'); cb.type='checkbox'; cb.style.cssText='width:15px;height:15px;accent-color:'+c;
+        cb.checked=!!REC.values[key];
+        cb.onchange=()=>{ REC.values[key]=cb.checked?1:0; queueSave(); };
+        td.appendChild(cb);
+      } else {
+        const inp=el('input'); inp.type='text'; inp.value=REC.values[key]||'';
+        inp.addEventListener('input',()=>{ REC.values[key]=inp.value; queueSave(); });
+        td.appendChild(inp);
+      }
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); w.appendChild(t); return w;
+}
+
+function scoreNode(key,c){
+  const box=el('div','score'); box.style.setProperty('--c',c);
+  ['1','2','3','4','5','—'].forEach(lab=>{
+    const b=el('button','',lab);
+    const on = String(REC.values[key]||'')===lab;
+    b.setAttribute('aria-pressed', on?'true':'false');
+    b.onclick=()=>{
+      const cur=String(REC.values[key]||'');
+      REC.values[key] = cur===lab ? '' : lab;
+      box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',
+        x.textContent===REC.values[key]?'true':'false'));
+      queueSave(); refreshChart();
+    };
+    box.appendChild(b);
+  });
+  return box;
+}
+
+/* ---------------- photo ---------------- */
+$('#photoIn').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const W=300, H=Math.round(img.height*(W/img.width));
+      const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+      cv.getContext('2d').drawImage(img,0,0,W,H);
+      REC.photo=cv.toDataURL('image/jpeg',.72);
+      const r2=ROSTER.find(a=>a.id===CUR); if(r2) r2.photo=REC.photo;
+      saveNow(); renderAthlete();
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f); e.target.value='';
+};
+
+/* ---------------- PDF bridge ----------------
+   PDF field names are the schema keys with dots as underscores, so the two
+   formats map 1:1. '#n' suffixes appear where a name repeats in the master. */
+const HDR = {hdrname:'id.name', hdrfile:'id.fileno', hdrseason:'id.season', hdrcoach:'sc.coach'};
+const pdfKey = raw => raw.split('#')[0].replace(/_/g,'.');
+let PDFMODE='out';
+
+function needAthlete(){
+  if(CUR) return true;
+  alert('Open an athlete first, then write their file to a PDF.');
+  return false;
+}
+
+async function pdfWrite(bytes){
+  const L=window.PDFLib;
+  const doc=await L.PDFDocument.load(bytes,{ignoreEncryption:true});
+  const form=doc.getForm(), v=REC.values;
+  let n=0, arabic=false, skipped=0;
+
+  for(const f of form.getFields()){
+    const raw=f.getName(), base=raw.split('#')[0], stem=base.split('_')[0];
+    if(stem==='photo'||stem==='sig'||stem==='sigdate') continue;
+    const val = HDR[stem] ? v[HDR[stem]] : v[pdfKey(raw)];
+    if(val===undefined||val===null||val==='') continue;
+    try{
+      if(f instanceof L.PDFCheckBox){ val?f.check():f.uncheck(); n++; }
+      else if(f instanceof L.PDFTextField){
+        const t=String(val); f.setText(t); n++;
+        if([...t].some(c=>c.charCodeAt(0)>255)) arabic=true;
+      }
+    }catch(e){ skipped++; }
+  }
+
+  if(REC.photo){
+    try{
+      const img=await doc.embedJpg(REC.photo);
+      form.getFields().filter(f=>f.getName().startsWith('photo'))
+          .forEach(b=>{ try{ b.setImage(img); }catch(e){} });
+    }catch(e){}
+  }
+
+  /* Arabic cannot be drawn by pdf-lib's built-in fonts, so in that case we let
+     the viewer render the values instead of baking them in. */
+  if(arabic) form.acroForm.dict.set(L.PDFName.of('NeedAppearances'), L.PDFBool.True);
+  const out=await doc.save({updateFieldAppearances:!arabic});
+
+  const name=(REC.values['id.name']||'athlete').replace(/[^\w\u0600-\u06FF -]/g,'').trim()||'athlete';
+  const blob=new Blob([out],{type:'application/pdf'});
+  const u=URL.createObjectURL(blob), a=el('a');
+  a.href=u; a.download=`${name} — file.pdf`; a.click(); URL.revokeObjectURL(u);
+  status(`wrote ${n} fields to PDF`);
+  if(arabic) setTimeout(()=>alert(
+    'Done — '+n+' fields written.\n\nThis file contains Arabic, so open it in Adobe Acrobat Reader once and save it before printing. Acrobat draws the Arabic; other viewers may show those fields blank.'),150);
+}
+
+async function pdfReadIn(bytes){
+  const L=window.PDFLib;
+  const doc=await L.PDFDocument.load(bytes,{ignoreEncryption:true});
+  const form=doc.getForm();
+  let n=0;
+  for(const f of form.getFields()){
+    const raw=f.getName(), base=raw.split('#')[0], stem=base.split('_')[0];
+    if(stem==='photo'||stem==='sig'||stem==='sigdate') continue;
+    const key = HDR[stem] || pdfKey(raw);
+    try{
+      if(f instanceof L.PDFTextField){ const t=f.getText(); if(t&&t.trim()){ REC.values[key]=t; n++; } }
+      else if(f instanceof L.PDFCheckBox){ if(f.isChecked()){ REC.values[key]=1; n++; } }
+    }catch(e){}
+  }
+  if(!n){ alert('No filled fields found. Choose a PDF from this pack that someone has actually filled in.'); return; }
+  await saveNow(); renderAthlete();
+  status(`read ${n} fields from PDF`);
+}
+
+/* ---------------- toolbar ---------------- */
+$('#btnAdd').onclick=async()=>{
+  const id=uid();
+  ROSTER.push({id,name:'',fileNo:'',photo:'',summary:{}});
+  await sSet('roster',ROSTER); await sSet('ath:'+id,{values:{},photo:''});
+  await openAthlete(id); $('#nmIn')?.focus();
+};
+$('#btnDash').onclick=renderDash;
+$('#search').oninput=renderRoster;
+$('#acad').oninput=()=>sSet('meta',{academy:$('#acad').value});
+
+$('#btnPrint').onclick=()=>{
+  if(!CUR){ window.print(); return; }
+  window.print();
+};
+
+$('#docIn').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value='';
+  if(!files.length||!PENDING) return;
+  for(const f of files) await attAdd(f,PENDING.group,PENDING.cat);
+  PENDING=null;
+};
+
+$('#btnPdfOut').onclick=()=>{ if(!needAthlete())return; PDFMODE='out';
+  alert('Choose a blank PDF from the pack (or the MASTER file). Your entries will be written into a copy of it.');
+  $('#pdfIn').click(); };
+$('#btnPdfIn').onclick=()=>{ if(!needAthlete())return; PDFMODE='in';
+  alert('Choose a filled PDF from the pack. Its entries will be read into this athlete.');
+  $('#pdfIn').click(); };
+$('#pdfIn').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  if(!window.PDFLib){ alert('The PDF engine has not loaded. Check the connection and reload.'); e.target.value=''; return; }
+  status('working on the PDF…');
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{ await (PDFMODE==='out'? pdfWrite(r.result) : pdfReadIn(r.result)); }
+    catch(err){ console.error(err); alert('That PDF could not be used. Make sure it is one of the athlete-file PDFs and is not password protected.'); }
+  };
+  r.readAsArrayBuffer(f); e.target.value='';
+};
+
+$('#btnExport').onclick=async()=>{
+  const out={exported:new Date().toISOString(),academy:$('#acad').value,roster:ROSTER,records:{}};
+  out.attachments={};
+  for(const a of ROSTER){
+    const rec=await sGet('ath:'+a.id); out.records[a.id]=rec;
+    for(const f of ((rec&&rec.files)||[])) out.attachments[f.id]=await sGet('att:'+f.id);
+  }
+  const mb=JSON.stringify(out).length/1048576;
+  if(mb>45 && !confirm(`This backup is about ${mb.toFixed(0)} MB because of the uploaded documents. Continue?`)) return;
+  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  const u=URL.createObjectURL(blob), a=el('a');
+  a.href=u; a.download=`athlete-files-${new Date().toISOString().slice(0,10)}.json`; a.click();
+  URL.revokeObjectURL(u); status('backup downloaded');
+};
+$('#btnImport').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.roster) throw 0;
+      if(!confirm(`Restore ${d.roster.length} athlete file(s)? This replaces everything currently in the app.`)) return;
+      ROSTER=d.roster; await sSet('roster',ROSTER);
+      for(const id in d.records) await sSet('ath:'+id,d.records[id]);
+      for(const id in (d.attachments||{})) if(d.attachments[id]) await sSet('att:'+id,d.attachments[id]);
+      if(d.academy){ $('#acad').value=d.academy; await sSet('meta',{academy:d.academy}); }
+      renderDash(); status('restored');
+    }catch(err){ alert('That file is not an athlete-file backup. Choose the .json downloaded from Backup.'); }
+  };
+  r.readAsText(f); e.target.value='';
+};
+
+document.querySelectorAll('.langset button').forEach(b=>{
+  b.onclick=()=>{
+    document.body.dataset.lang=b.dataset.lang;
+    document.querySelectorAll('.langset button').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+  };
+});
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  document.body.dataset.lang='both';
+  $('#main').innerHTML='<div class="pad"><div class="empty">Loading…</div></div>';
+  const meta=await sGet('meta'); if(meta&&meta.academy) $('#acad').value=meta.academy;
+  ROSTER = await sGet('roster') || [];
+  const now=new Date().getMonth();               // 0=Jan
+  LOGM = now>=8 ? now-8 : (now<=4 ? now+4 : 0);  // Sep..May window
+  renderRoster(); renderDash();
+})();
+</script>
